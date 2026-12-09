@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "pnpm install",
-  "buildCommand": "pnpm prisma generate"
+  "buildCommand": "pnpm prisma generate && ([ -z \"$DATABASE_URL\" ] || pnpm prisma migrate deploy)"
 }
