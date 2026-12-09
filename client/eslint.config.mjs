@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
   globalIgnores(["dist/**"]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  reactHooks.configs["recommended-latest"],
+  reactHooks.configs.flat["recommended-latest"],
   {
     rules: {
       "@typescript-eslint/no-unused-vars": [

@@ -1,4 +1,5 @@
 import { envVariables } from "../../configs/env.config.js";
+import { logger } from "../../configs/logger.config.js";
 import { enqueueEmail } from "../../jobs/email/email.producer.js";
 import { ApiError } from "../../utils/api-output.util.js";
 import { hashToken } from "../../utils/crypto.util.js";
@@ -12,6 +13,30 @@ import {
 import { userRepository } from "./user.repository.js";
 import { userSessionRepository } from "./user-session.repository.js";
 
+const deliverVerification = async (user: {
+  email: string;
+  name: string;
+  token: string;
+}) => {
+  if (envVariables.EMAIL_DELIVERY_ENABLED) {
+    await enqueueEmail({
+      emailType: "verification",
+      to: user.email,
+      name: user.name,
+      token: user.token,
+    });
+    return;
+  }
+  // Email is disabled by default locally; surface the link so accounts can
+  // still be verified during development.
+  if (envVariables.NODE_ENV === "development") {
+    logger.info("Email delivery disabled; verification link", {
+      email: user.email,
+      url: `${envVariables.CLIENT_URL}/auth/verify/${user.token}`,
+    });
+  }
+};
+
 const signUp = async (data: SignUpInput) => {
   if (await userRepository.findAuthByEmail(data.email)) {
     throw new ApiError(409, "User already exists with this email");
@@ -24,14 +49,11 @@ const signUp = async (data: SignUpInput) => {
     emailVerificationTokenHash: verification.tokenHash,
     emailVerificationTokenExpires: verification.expiresAt,
   });
-  if (envVariables.EMAIL_DELIVERY_ENABLED) {
-    await enqueueEmail({
-      emailType: "verification",
-      to: user.email,
-      name: user.name,
-      token: verification.token,
-    });
-  }
+  await deliverVerification({
+    email: user.email,
+    name: user.name,
+    token: verification.token,
+  });
   return user;
 };
 
@@ -44,14 +66,11 @@ const resendVerification = async (data: EmailInput) => {
     emailVerificationTokenHash: verification.tokenHash,
     emailVerificationTokenExpires: verification.expiresAt,
   });
-  if (envVariables.EMAIL_DELIVERY_ENABLED) {
-    await enqueueEmail({
-      emailType: "verification",
-      to: user.email,
-      name: user.name,
-      token: verification.token,
-    });
-  }
+  await deliverVerification({
+    email: user.email,
+    name: user.name,
+    token: verification.token,
+  });
 };
 
 const verify = async (token: string) => {
