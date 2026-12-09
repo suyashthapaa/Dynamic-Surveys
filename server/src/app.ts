@@ -1,7 +1,7 @@
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import express from "express";
-import helmet from "helmet";
+import express, { type RequestHandler } from "express";
+import helmetImport from "helmet";
 import { envVariables } from "./configs/env.config.js";
 import {
   errorMiddleware,
@@ -11,6 +11,15 @@ import { authRouter } from "./modules/auth/auth.router.js";
 import { publicSurveysRouter } from "./modules/responses/public.router.js";
 import { surveysRouter } from "./modules/surveys/surveys.router.js";
 import { ApiResponse } from "./utils/api-output.util.js";
+
+// helmet ships separate ESM and CommonJS typings. Depending on which one the
+// compiler resolves (Vercel's build picks the CommonJS one), the default import
+// is either the middleware factory itself or the module object holding it.
+type HelmetFactory = () => RequestHandler;
+const helmetExport = helmetImport as unknown as
+  HelmetFactory | { default: HelmetFactory };
+const helmet: HelmetFactory =
+  typeof helmetExport === "function" ? helmetExport : helmetExport.default;
 
 export const createApp = () => {
   const app = express();
