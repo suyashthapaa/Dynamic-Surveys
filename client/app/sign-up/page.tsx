@@ -14,13 +14,14 @@ export default function SignUpPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [complete, setComplete] = useState(false);
+  const [verified, setVerified] = useState(false);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
     setSubmitting(true);
     try {
-      await signUp(form);
+      setVerified(await signUp(form));
       setComplete(true);
     } catch (requestError) {
       setError(
@@ -42,11 +43,23 @@ export default function SignUpPage() {
       {complete ? (
         <div className="auth-success">
           <CheckCircle2 size={28} />
-          <h2>Check your inbox</h2>
-          <p>
-            We sent a verification link to <strong>{form.email}</strong>. Verify
-            your address before signing in.
-          </p>
+          {verified ? (
+            <>
+              <h2>Account ready</h2>
+              <p>
+                Your account <strong>{form.email}</strong> is set up. Sign in to
+                start building surveys.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>Check your inbox</h2>
+              <p>
+                We sent a verification link to <strong>{form.email}</strong>.
+                Verify your address before signing in.
+              </p>
+            </>
+          )}
           <Link to="/sign-in" className="button button-dark">
             Go to sign in <ArrowRight size={16} />
           </Link>

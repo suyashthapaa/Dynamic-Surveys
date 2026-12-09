@@ -1,6 +1,7 @@
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { app } from "../../src/app.js";
+import { envVariables } from "../../src/configs/env.config.js";
 import {
   disconnectRedis,
   redisConnection,
@@ -403,6 +404,35 @@ describe.sequential("Dynamic Surveys API", () => {
     }
     expect(statuses[0]).toBe(201);
     expect(statuses.at(-1)).toBe(429);
+  });
+
+  it("lets auto-verified accounts sign in without email verification", async () => {
+    envVariables.AUTO_VERIFY_USERS = true;
+    try {
+      const registration = await request(app)
+        .post("/api/v1/auth/sign-up")
+        .send({
+          name: "Instant",
+          email: "instant@example.com",
+          password: "correct horse battery staple",
+        });
+      expect(registration.status).toBe(201);
+      expect(registration.body.data.user.isVerified).toBe(true);
+      const stored = await prisma.user.findUnique({
+        where: { email: "instant@example.com" },
+      });
+      expect(stored?.emailVerificationTokenHash).toBeNull();
+      expect(
+        (
+          await request(app).post("/api/v1/auth/sign-in").send({
+            email: "instant@example.com",
+            password: "correct horse battery staple",
+          })
+        ).status,
+      ).toBe(200);
+    } finally {
+      envVariables.AUTO_VERIFY_USERS = false;
+    }
   });
 
   it("cascades owned survey deletion and denies cross-owner deletion", async () => {

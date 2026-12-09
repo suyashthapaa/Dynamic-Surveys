@@ -41,6 +41,14 @@ const signUp = async (data: SignUpInput) => {
   if (await userRepository.findAuthByEmail(data.email)) {
     throw new ApiError(409, "User already exists with this email");
   }
+  if (envVariables.AUTO_VERIFY_USERS) {
+    return userRepository.create({
+      name: data.name,
+      email: data.email,
+      passwordHash: await hashPassword(data.password),
+      isVerified: true,
+    });
+  }
   const verification = generateEmailVerificationToken();
   const user = await userRepository.create({
     name: data.name,

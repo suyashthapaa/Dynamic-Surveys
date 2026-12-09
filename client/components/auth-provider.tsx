@@ -19,7 +19,7 @@ type AuthContextValue = {
   user: User | null;
   loading: boolean;
   signIn: (input: SignInInput) => Promise<void>;
-  signUp: (input: SignUpInput) => Promise<void>;
+  signUp: (input: SignUpInput) => Promise<boolean>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
 };
@@ -57,12 +57,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(response.data.user);
   }, []);
 
+  // Resolves to true when the account is already verified (no email step).
   const signUp = useCallback(async (input: SignUpInput) => {
-    await apiRequest(
+    const response = await apiRequest<{ user: User }>(
       "/api/v1/auth/sign-up",
       { method: "POST", body: JSON.stringify(input) },
       { auth: false },
     );
+    return response.data.user.isVerified;
   }, []);
 
   const signOut = useCallback(async () => {

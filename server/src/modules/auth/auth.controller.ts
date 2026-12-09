@@ -13,7 +13,9 @@ export const signUp: RequestHandler = async (req, res, next) => {
         new ApiResponse(
           201,
           { user },
-          "User registered successfully. Please verify your email.",
+          user.isVerified
+            ? "User registered successfully. You can sign in now."
+            : "User registered successfully. Please verify your email.",
         ),
       );
   } catch (error) {

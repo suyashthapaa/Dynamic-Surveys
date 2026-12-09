@@ -44,6 +44,8 @@ const envSchema = z
       .default(60),
     SUBMISSION_RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(10),
     EMAIL_DELIVERY_ENABLED: booleanString,
+    // Skip email verification: new accounts can sign in immediately.
+    AUTO_VERIFY_USERS: booleanString,
     SMTP_HOST: z.string().optional(),
     SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
     SMTP_SECURE: booleanString,
