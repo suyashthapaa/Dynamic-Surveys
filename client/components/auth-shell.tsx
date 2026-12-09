@@ -22,13 +22,6 @@ export function AuthShell({
           <p className="eyebrow">{eyebrow}</p>
           <h1>{title}</h1>
           <p>{description}</p>
-          <div className="auth-quote">
-            <blockquote>
-              “The questions feel intentional, and the answers are finally easy
-              to read.”
-            </blockquote>
-            <span>— Product research team</span>
-          </div>
         </div>
         <div className="auth-card">{children}</div>
       </section>
