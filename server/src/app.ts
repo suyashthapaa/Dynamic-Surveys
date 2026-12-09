@@ -33,3 +33,6 @@ export const createApp = () => {
 };
 
 export const app = createApp();
+
+// Vercel detects src/app.ts and serves its default export as a function.
+export default app;

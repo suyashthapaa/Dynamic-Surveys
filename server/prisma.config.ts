@@ -10,6 +10,8 @@ export default defineConfig({
   },
   engine: "classic",
   datasource: {
-    url: env("DATABASE_URL"),
+    // Prisma CLI commands (migrate) use this URL. On Neon, set DIRECT_URL to the
+    // direct (non "-pooler") connection; the app keeps the pooled DATABASE_URL.
+    url: process.env.DIRECT_URL || env("DATABASE_URL"),
   },
 });

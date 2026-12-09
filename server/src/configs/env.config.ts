@@ -25,7 +25,18 @@ const envSchema = z
       .max(365)
       .default(90),
     COOKIE_DOMAIN: z.string().optional(),
-    TRUST_PROXY: z.string().default("loopback"),
+    // Express needs booleans and hop counts as real types: the strings "true"
+    // or "1" are parsed as IP addresses. Anything else (e.g. "loopback" or a
+    // subnet list) is passed through unchanged.
+    TRUST_PROXY: z
+      .string()
+      .default("loopback")
+      .transform((value): boolean | number | string => {
+        if (value === "true") return true;
+        if (value === "false") return false;
+        if (/^\d+$/.test(value)) return Number(value);
+        return value;
+      }),
     SUBMISSION_RATE_LIMIT_WINDOW_SECONDS: z.coerce
       .number()
       .int()
